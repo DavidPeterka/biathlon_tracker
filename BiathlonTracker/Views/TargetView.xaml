@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BiathlonTracker.Views.TargetView"
+             xmlns:models="clr-namespace:BiathlonTracker.Models"
+             x:DataType="models:Shot"
+             BindingContext="Shot">
+    <VerticalStackLayout>
+        <VerticalStackLayout Spacing="10">
+            <!-- Implemented with the help of AI -->
+            <Border WidthRequest="200" HeightRequest="200" BackgroundColor="LightGray" StrokeShape="RoundRectangle 5" Stroke="#404040">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnTargetTapped"/>
+                </Border.GestureRecognizers>
+                <Grid>
+                    <Ellipse Stroke="Black" WidthRequest="160" HeightRequest="160" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Ellipse Stroke="Black" WidthRequest="80" HeightRequest="80" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Ellipse Fill="Black" WidthRequest="10" HeightRequest="10" HorizontalOptions="Center" VerticalOptions="Center" />
+
+                    <!-- Impact Marker -->
+                    <Ellipse Fill="Red" WidthRequest="10" HeightRequest="10" 
+                 IsVisible="{Binding IsShot}"
+                 HorizontalOptions="Start" VerticalOptions="Start"
+                 TranslationX="{Binding OffsetX}" TranslationY="{Binding OffsetY}"
+                 Margin="-5,-5,0,0"/>
+                    <!-- Center dot on tap coordinate -->
+                </Grid>
+            </Border>
+
+            <HorizontalStackLayout Spacing="5" HorizontalOptions="Center">
+                <Label Text="Hit:" VerticalOptions="Center" />
+                <CheckBox IsChecked="{Binding IsHit}" />
+                <Label Text="Time:" VerticalOptions="Center" />
+                <Entry WidthRequest="40" Text="{Binding ShotTime}" Unfocused="OnSecondsEntryUnfocused"></Entry>
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

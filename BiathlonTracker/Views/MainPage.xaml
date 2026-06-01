@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="BiathlonTracker.Views.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:BiathlonTracker.ViewModels"
+    xmlns:views="clr-namespace:BiathlonTracker.Views"
+    xmlns:models="clr-namespace:BiathlonTracker.Models"
+    xmlns:enums="clr-namespace:BiathlonTracker.Enums"
+    Shell.NavBarIsVisible="False">
+    <ContentPage.BindingContext>
+        <vm:MainViewModel/>
+    </ContentPage.BindingContext>
+
+    <Grid
+        RowDefinitions="Auto,*"
+        ColumnDefinitions="0.15*,0.85*">
+
+        <Border
+            Grid.Row="0"
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            Margin="10, 10, 10, 0"
+            Padding="10"
+            MinimumHeightRequest="40"
+            HorizontalOptions="Fill"
+            Stroke="#505050">
+            
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
+                <Entry Text="{Binding Race.Name}" 
+                       Placeholder="Race Name"
+                       Grid.Column="0"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       MinimumWidthRequest="250"/>
+                <Picker Grid.Column="1" ItemsSource="{Binding Disciplines}" SelectedItem="{Binding Race.Discipline}" IsEnabled="{Binding CanChangeDiscipline}"/>
+
+
+                <Button
+                    Grid.Column="3"
+                    Text="New Race"
+                    BackgroundColor="#374151"
+                    Command="{Binding NewRaceCommand}">
+
+                </Button>
+                <Button
+                    Grid.Column="4"
+                    Text="Save Race"
+                    Command="{Binding SaveRaceCommand}"
+                    BackgroundColor="#374151">
+
+                </Button>
+                <Button
+                    Grid.Column="5"
+                    Text="Open Race"
+                    Command="{Binding LoadRaceCommand}"
+                    BackgroundColor="#374151">        
+
+                </Button>
+            </Grid>
+        </Border>
+        
+        <Border
+            Grid.Row="1"
+            Grid.Column="0"
+            Margin="10"
+            Padding="10"
+            Stroke="#404040">
+            <Grid RowDefinitions="*,Auto,Auto" RowSpacing="5">
+                <CollectionView 
+                    ItemsSource="{Binding Race.Athletes}"
+                    SelectionMode="Single"
+                    SelectedItem="{Binding SelectedAthlete}">
+                    <CollectionView.ItemsLayout>
+                        <GridItemsLayout Span="1" Orientation="Vertical" VerticalItemSpacing="10"/>
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Stroke="#404040">
+                                <Label Margin="10"
+                                       Text="{Binding Name}"
+                                       HorizontalOptions="Center"/>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+                <Entry 
+                    Placeholder="Name"
+                    Text="{Binding NewName}"
+                    Grid.Row="1"/>
+                <Button 
+                    Command="{Binding AddAthleteCommand}" 
+                    Text="Add athlete"
+                    Grid.Row="2"
+                    BackgroundColor="#374151"></Button>
+            </Grid>
+        </Border>
+        
+        <Border
+            Grid.Row="1"
+            Grid.Column="1"
+            Margin="0,10,10,10"
+            Padding="10"
+            Stroke="#404040">
+
+            <Grid RowDefinitions="Auto,*">
+
+                <HorizontalStackLayout
+                    Grid.Row="0"
+                    Spacing="10"
+                    Padding="0,0,0,10">
+
+                    <Button
+                        Grid.Column="0"
+                        Text="Shooting"
+                        BackgroundColor="#374151"
+                        HeightRequest="40"
+                        MinimumWidthRequest="120"
+                        Command="{Binding SelectShootingCommand}"
+                        IsEnabled="{Binding SelectedAthlete, Converter={StaticResource isAthleteSelectedConverter}}"/>
+
+                    <Button
+                        Grid.Column="1"
+                        Text="Skiing"
+                        BackgroundColor="#374151"
+                        HeightRequest="40"
+                        MinimumWidthRequest="120"
+                        Command="{Binding SelectSkiingCommand}"
+                        IsEnabled="{Binding SelectedAthlete, Converter={StaticResource isAthleteSelectedConverter}}"/>
+
+                    <Button
+                        Grid.Column="2"
+                        Text="Overview"
+                        BackgroundColor="#374151"
+                        HeightRequest="40"
+                        MinimumWidthRequest="120"
+                        Command="{Binding SelectOverviewCommand}"
+                        IsEnabled="{Binding SelectedAthlete, Converter={StaticResource isAthleteSelectedConverter}}"/>
+
+                </HorizontalStackLayout>
+
+                <Border
+                    Grid.Row="1"
+                    Stroke="#505050"
+                    Padding="20">
+                    <Grid>
+                        <!-- Shooting -->
+                        <VerticalStackLayout Spacing="20" IsVisible="{Binding SelectedTab, Converter={StaticResource tabEqualityConvertor}, ConverterParameter=Shooting}">
+                            <HorizontalStackLayout Spacing="10" Margin="0,0,0,20">
+                                <Picker ItemsSource="{Binding SelectedAthlete.Shootings}" 
+                                        ItemDisplayBinding="{Binding Display}"
+                                        SelectedItem="{Binding SelectedShooting}"
+                                        WidthRequest="200" />
+                            </HorizontalStackLayout>
+                            <CollectionView ItemsSource="{Binding SelectedShooting.Shots}">
+                                <CollectionView.ItemsLayout>
+                                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                                </CollectionView.ItemsLayout>
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate x:DataType="models:Shot">
+                                        <views:TargetView Shot="{Binding .}" ShotType="{Binding Source={x:RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=SelectedShooting.Type}"/>
+                                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+                            <HorizontalStackLayout Spacing="10">
+                                <Label Text="Total range time (incl. penalty laps):" VerticalOptions="Center"/>
+                                <Entry WidthRequest="50" Text="{Binding Source={x:RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=SelectedShooting.RangeTime}" Unfocused="OnSecondsEntryUnfocused"/>
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    
+                        <!-- Skiing-->
+                        <VerticalStackLayout Spacing="20" IsVisible="{Binding SelectedTab, Converter={StaticResource tabEqualityConvertor}, ConverterParameter=Skiing}">
+                            <HorizontalStackLayout IsVisible="{Binding Race.Discipline, Converter={StaticResource disciplineEqualityConveret}, ConverterParameter=Pursuit}" Spacing="10">
+                                <Label Text="Starting gap: " VerticalOptions="Center"/>
+                                <Entry Text="{Binding SelectedAthlete.PursuitDeficit.Minutes}" Unfocused="OnMinutesEntryUnfocused" VerticalOptions="Center"/>
+                                <Label Text=":"  VerticalOptions="Center"/>
+                                <Entry Text="{Binding SelectedAthlete.PursuitDeficit.Seconds}"  VerticalOptions="Center" Unfocused="OnSecondsEntryUnfocused"/>
+                            </HorizontalStackLayout>
+                            <CollectionView ItemsSource="{Binding SelectedAthlete.Laps}">
+                                <CollectionView.ItemsLayout>
+                                    <GridItemsLayout Span="1" Orientation="Vertical" VerticalItemSpacing="10"/>
+                                </CollectionView.ItemsLayout>
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate>
+                                        <HorizontalStackLayout Spacing="5">
+                                            <Label Text="{Binding LapNr, StringFormat='Lap {0}'}" VerticalOptions="Center" Margin="0,0,15,0"/>
+                                            <Entry Text="{Binding Minutes}" Unfocused="OnMinutesEntryUnfocused" VerticalOptions="Center"/>
+                                            <Label Text=":"  VerticalOptions="Center"/>
+                                            <Entry Text="{Binding Seconds}"  VerticalOptions="Center" Unfocused="OnSecondsEntryUnfocused"/>
+                                        </HorizontalStackLayout>
+                                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+                        </VerticalStackLayout>
+                        
+                        <!-- Overview-->
+                        <VerticalStackLayout Spacing="20" IsVisible="{Binding SelectedTab, Converter={StaticResource tabEqualityConvertor}, ConverterParameter=Overview}">
+                            <HorizontalStackLayout Spacing="10">
+                                <Label Text="Shooting:" VerticalOptions="Center" FontSize="30"/>
+                                <Label Text="{Binding ShootingResult}" FontSize="30"/>
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="10">
+                                <Label Text="Total time:" FontSize="30"/>
+                                <Label Text="{Binding TotalTime, StringFormat='{0:h\\:mm\\:ss\\,f}'}" FontSize="30"/>
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                        
+                        
+                        
+                    </Grid>
+                </Border>
+
+            </Grid>
+
+        </Border>
+    </Grid>
+
+</ContentPage>
